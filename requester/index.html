@@ -21,7 +21,7 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 .grid,.four{grid-template-columns:1fr}section{padding:15px}.status{margin-left:0;width:100%}}
 @media print{body{background:white;color:black;font-size:11pt}header{background:white;color:black;padding:0}header p,.eyebrow{color:black}main{padding:0;max-width:none}.toolbar,nav,.no-print{display:none!important}section{border:1px solid #aaa;border-radius:0;padding:12px;margin:10px 0}input,textarea,select{border:0;border-bottom:1px solid #aaa;border-radius:0;padding:3px;min-height:24px}h2,h3{color:black;break-after:avoid}tr,.grid>label{break-inside:avoid}.sectionhead{margin-bottom:8px} @page{size:A4;margin:12mm}}
 
-@media print{.sheet{break-before:page}.sheet:first-of-type{break-before:auto}textarea{overflow:visible}}
+@media print{.sheet{break-before:auto}textarea{overflow:visible}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#173b57">
@@ -41,10 +41,10 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <button type="button" id="load">เปิดเอกสาร</button>
 <span class="status" id="status" role="status">กรอกข้อมูลได้ทันที</span>
 </div>
-<nav><a href="#requester">หน้า 1 ผู้ขอจัด</a><a href="#requester2">หน้า 2 ผู้ขอจัด</a></nav>
+<nav><a href="#requester">ส่วนผู้ขอจัดอบรม</a></nav>
 <form id="form">
 <section id="requester" class="sheet">
-<div class="sectionhead"><h2>ส่วนผู้ขอจัดอบรม</h2><small>หน้า 1 · ข้อมูลและรายละเอียดการอบรม</small></div>
+<div class="sectionhead"><h2>ส่วนผู้ขอจัดอบรม</h2><small>ข้อมูลและรายละเอียดการอบรม</small></div>
 <h3>1.1 ข้อมูลหน่วยงาน / โรงเรียนที่ขอจัดอบรม</h3>
 <div class="grid">
 <label>ผู้รับผิดชอบโครงการ<input name="owner"></label>
@@ -87,9 +87,6 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <label class="wide">ประเด็นความรู้หลักที่โรงเรียนต้องการได้รับจากงานอบรม<textarea name="knowledge"></textarea></label>
 <label class="wide">ความคาดหวังในการอบรม (CR)<textarea name="expectations"></textarea></label>
 </div>
-</section>
-<section id="requester2" class="sheet">
-<div class="sectionhead"><h2>ส่วนผู้ขอจัดอบรม (ต่อ)</h2><small>หน้า 2 · ค่าใช้จ่ายและข้อมูลประกอบ</small></div>
 <h3>ประมาณการค่าใช้จ่ายในการจัดงาน</h3>
 <div class="tablewrap"><table><thead><tr><th>รายการ</th><th>จำนวนเงิน (บาท)</th></tr></thead><tbody id="costs">
 <tr><td>สถานที่</td><td><input aria-label="ค่าสถานที่" name="costVenue" type="number" min="0" step="0.01"></td></tr>
