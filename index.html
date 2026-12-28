@@ -123,6 +123,16 @@ textarea[name="approvalComment"]{min-height:150px}
 <h3>สำหรับเจ้าหน้าที่กรอกรายละเอียดเพิ่มเติม</h3>
 <div class="choices"><label><input type="checkbox" name="urgent" value="เร่งด่วน">ขอยื่นกรณีเร่งด่วน</label></div>
 <div class="grid"><label>ใช้งานวันที่<input type="date" name="useDate"></label></div>
+<div id="attachment-groups" class="no-print">
+<h3>เอกสารแนบ</h3>
+<p class="hint">แนบได้อย่างน้อย 3 ชุด แต่ละชุดเลือกได้หลายไฟล์</p>
+<div style="margin:12px 0"><label>เอกสารแนบชุดที่ 1
+<input type="file" id="attach1" multiple></label><ul id="files1"></ul></div>
+<div style="margin:12px 0"><label>เอกสารแนบชุดที่ 2
+<input type="file" id="attach2" multiple></label><ul id="files2"></ul></div>
+<div style="margin:12px 0"><label>เอกสารแนบชุดที่ 3
+<input type="file" id="attach3" multiple></label><ul id="files3"></ul></div>
+</div>
 </section>
 <section id="approval" class="sheet">
 <div class="sectionhead"><h2>ส่วนที่ 2 ผู้พิจารณา</h2><small>หน้า 3 · ความเห็นของผู้อนุมัติ</small></div>
@@ -179,6 +189,52 @@ function calculate(){
  f.studentTotal.value=['kindergarten','primary','middle','high'].reduce((s,k)=>s+number(f[k].value),0).toLocaleString('en-US',{maximumFractionDigits:0});
  document.getElementById('total').textContent=['costVenue','costFood','costSpeaker','costTravel','costDocs','costOther'].reduce((s,k)=>s+number(f[k].value),0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2})+' บาท';
 }
+
+let attachments=[[],[],[]];
+function drawFiles(){
+ for(let i=0;i<3;i++){
+  const list=document.getElementById('files'+(i+1));list.replaceChildren();
+  attachments[i].forEach((f,j)=>{
+   const li=document.createElement('li'), b=document.createElement('button');
+   li.append(document.createTextNode(f.name+' ('+Math.ceil(f.size/1024).toLocaleString()+' KB) '));
+   b.type='button';b.textContent='นำออก';b.onclick=()=>{attachments[i].splice(j,1);drawFiles();statusBox.textContent='มีการเปลี่ยนแปลงที่ยังไม่บันทึก';};
+   li.append(b);list.append(li);
+  });
+ }
+}
+for(let i=0;i<3;i++){
+ const input=document.getElementById('attach'+(i+1));
+ input.onchange=()=>{attachments[i].push(...input.files);input.value='';drawFiles();statusBox.textContent='มีการเปลี่ยนแปลงที่ยังไม่บันทึก';};
+}
+function setFiles(files){attachments=Array.from({length:3},(_,i)=>Array.isArray(files?.[i])?files[i]:[]);drawFiles();}
+function openFilesDB(){return new Promise((resolve,reject)=>{
+ const r=indexedDB.open('training-request-files',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('files');
+ r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+});}
+async function fileDB(id,write){
+ const db=await openFilesDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('files',write?'readwrite':'readonly'), store=tx.objectStore('files');
+  const r=write?store.put(attachments,id):store.get(id);
+  tx.oncomplete=()=>{db.close();resolve(r.result);};
+  tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('storage'));};
+ });
+}
+let fileLoadVersion=0;
+async function loadFiles(id){
+ const v=++fileLoadVersion;setFiles([]);
+ try{const f=await fileDB(id,false);if(v===fileLoadVersion)setFiles(f);}
+ catch{if(v===fileLoadVersion)statusBox.textContent='ไม่สามารถโหลดไฟล์แนบได้';}
+}
+function encodeFile(f){return new Promise((resolve,reject)=>{
+ const r=new FileReader();r.onload=()=>resolve({name:f.name,type:f.type,data:r.result});r.onerror=()=>reject(r.error);r.readAsDataURL(f);
+});}
+function decodeFile(f){
+ const parts=f.data.split(','), bytes=Uint8Array.from(atob(parts[1]),c=>c.charCodeAt(0));
+ return new File([bytes],f.name,{type:f.type||''});
+}
+
 function collect(){const data={};for(const e of form.elements){if(!e.name||e.readOnly)continue;if(e.type==='checkbox'){if(!data[e.name])data[e.name]=[];if(e.checked)data[e.name].push(e.value);}else if(e.type==='radio'){if(e.checked)data[e.name]=e.value;}else data[e.name]=e.value;}return data;}
 function restore(data){if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid');form.reset();province.value=data.province||'';fillDistricts(province.value,data.district||'');for(const e of form.elements){if(!e.name||e.readOnly)continue;const v=data[e.name];if(e.type==='checkbox')e.checked=Array.isArray(v)&&v.includes(e.value);else if(e.type==='radio')e.checked=v===e.value;else if(typeof v==='string'||typeof v==='number')e.value=v;}syncDistrictName();studentFields.forEach(formatStudentField);calculate();}
 const studentFields=['kindergarten','primary','middle','high'].map(k=>form.elements[k]);
@@ -197,7 +253,7 @@ for(const el of studentFields){
  });
 }
 form.addEventListener('input',()=>{calculate();statusBox.textContent='มีการเปลี่ยนแปลงที่ยังไม่บันทึก';});
-document.getElementById('save').onclick=()=>{
+document.getElementById('save').onclick=async()=>{
  if(!form.reportValidity())return;
  try{
   const stored=localStorage.getItem(key);
@@ -211,24 +267,45 @@ document.getElementById('save').onclick=()=>{
    next.counters[year]=n;
   }
   next.records[id]=collect();next.current=id;
+  await fileDB(id,true);
   localStorage.setItem(key,JSON.stringify(next));
   register=next;activeNumber=id;showNumber();refreshHistory();
   statusBox.textContent='บันทึกแล้ว '+id;
  }catch{statusBox.textContent='บันทึกไม่ได้ ยังไม่มีการออกเลขใหม่';}
 };
-document.getElementById('export').onclick=()=>{if(!form.reportValidity())return;const blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='training-request.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);statusBox.textContent='ส่งออกข้อมูลแล้ว';};
-document.getElementById('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).some(k=>form.elements.namedItem(k)))throw Error();if(confirm('แทนที่ข้อมูลที่กำลังกรอกด้วยไฟล์นี้เป็นเอกสารใหม่หรือไม่?')){restore(data);activeNumber='';showNumber();refreshHistory();statusBox.textContent='นำเข้าแล้ว รอออกเลขเมื่อบันทึก';}}catch{statusBox.textContent='ไฟล์ข้อมูลไม่ถูกต้อง';}e.target.value='';};
+
+document.getElementById('export').onclick=async()=>{
+ if(!form.reportValidity())return;
+ try{
+  const data={...collect(),_attachments:await Promise.all(attachments.map(g=>Promise.all(g.map(encodeFile))))};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='training-request.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);statusBox.textContent='ส่งออกข้อมูลและไฟล์แนบแล้ว';
+ }catch{statusBox.textContent='ส่งออกไฟล์แนบไม่สำเร็จ';}
+};
+document.getElementById('import').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).some(k=>form.elements.namedItem(k)))throw Error();
+  const files=Array.from({length:3},(_,i)=>(data._attachments?.[i]||[]).map(decodeFile));
+  if(confirm('แทนที่ข้อมูลที่กำลังกรอกด้วยไฟล์นี้เป็นเอกสารใหม่หรือไม่?')){
+   ++fileLoadVersion;restore(data);setFiles(files);activeNumber='';showNumber();refreshHistory();statusBox.textContent='นำเข้าแล้ว รอออกเลขเมื่อบันทึก';
+  }
+ }catch{statusBox.textContent='ไฟล์ข้อมูลไม่ถูกต้อง';}
+ e.target.value='';
+};
 document.getElementById('print').onclick=()=>{if(form.reportValidity())window.print();};
-document.getElementById('clear').onclick=()=>{if(confirm('สร้างเอกสารใหม่หรือไม่? ข้อมูลที่ยังไม่บันทึกจะถูกล้าง')){form.reset();province.value='';fillDistricts();activeNumber='';showNumber();refreshHistory();calculate();statusBox.textContent='เอกสารใหม่ รอออกเลขเมื่อบันทึก';}};
+document.getElementById('clear').onclick=()=>{if(confirm('สร้างเอกสารใหม่หรือไม่? ข้อมูลที่ยังไม่บันทึกจะถูกล้าง')){form.reset();++fileLoadVersion;setFiles([]);province.value='';fillDistricts();activeNumber='';showNumber();refreshHistory();calculate();statusBox.textContent='เอกสารใหม่ รอออกเลขเมื่อบันทึก';}};
 document.getElementById('load').onclick=()=>{
  const id=document.getElementById('history').value;
  if(id&&Object.prototype.hasOwnProperty.call(register.records,id)&&confirm('เปิดเอกสารนี้แทนข้อมูลที่กำลังกรอกหรือไม่?')){
-  restore(register.records[id]);activeNumber=id;showNumber();statusBox.textContent='เปิด '+id;
+  restore(register.records[id]);loadFiles(id);activeNumber=id;showNumber();statusBox.textContent='เปิด '+id;
  }
 };
 try{
  const saved=localStorage.getItem(key);
- if(saved){const r=JSON.parse(saved);if(r&&r.counters&&r.records){register=r;if(r.current&&Object.prototype.hasOwnProperty.call(r.records,r.current)){restore(r.records[r.current]);activeNumber=r.current;statusBox.textContent='โหลด '+activeNumber;}}}
+ if(saved){const r=JSON.parse(saved);if(r&&r.counters&&r.records){register=r;if(r.current&&Object.prototype.hasOwnProperty.call(r.records,r.current)){restore(r.records[r.current]);loadFiles(r.current);activeNumber=r.current;statusBox.textContent='โหลด '+activeNumber;}}}
 }catch{}
 calculate();showNumber();refreshHistory();
 </script>
