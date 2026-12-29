@@ -25,6 +25,8 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 .student-total{grid-column:-2 / -1}
 .other-cost-row td{vertical-align:bottom}
 .other-cost-row input{margin:0}
+.thai-date{display:grid;grid-template-columns:1fr 1.35fr 1.2fr;gap:5px}
+.thai-date select{min-width:0}
 @media print{.student-total{grid-column:-2 / -1}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -33,7 +35,7 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
-<header><div class="wrap"><div class="eyebrow">TRAINING REQUEST</div><h1>แบบฟอร์มขอจัดอบรมต่างจังหวัด</h1><p>บันทึกข้อมูลการขอจัดอบรม</p><p>เลขที่แบบฟอร์ม TRQ 69-000</p><p>เลขที่เอกสาร <strong id="documentNumber">ยังไม่ออกเลข</strong></p><label style="max-width:220px">วันที่<input type="date" name="requestDate" form="form"></label></div></header>
+<header><div class="wrap"><div class="eyebrow">TRAINING REQUEST</div><h1>แบบฟอร์มขอจัดอบรมต่างจังหวัด</h1><p>บันทึกข้อมูลการขอจัดอบรม</p><p>เลขที่แบบฟอร์ม TRQ 69-000</p><p>เลขที่เอกสาร <strong id="documentNumber">ยังไม่ออกเลข</strong></p><label style="max-width:320px">วันที่ (วว/ดด/ปปปป พ.ศ.)<div class="thai-date"><input type="hidden" name="requestDate" form="form"><select data-date-part="day" aria-label="วัน"></select><select data-date-part="month" aria-label="เดือน"></select><select data-date-part="year" aria-label="ปี พ.ศ."></select></div></label></div></header>
 <main>
 <div class="toolbar">
 <button class="primary" type="button" id="save">บันทึกในเบราว์เซอร์</button>
@@ -70,7 +72,7 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <h3>1.2 หัวข้อและรายละเอียดการอบรม</h3>
 <div class="grid">
 <label>หัวข้ออบรม<input name="topic"></label>
-<label>วันที่อบรม<input type="date" name="trainingDate"></label>
+<label>วันที่อบรม (วว/ดด/ปปปป พ.ศ.)<div class="thai-date"><input type="hidden" name="trainingDate"><select data-date-part="day" aria-label="วัน"></select><select data-date-part="month" aria-label="เดือน"></select><select data-date-part="year" aria-label="ปี พ.ศ."></select></div></label>
 <label>สถานที่จัดอบรม<input name="venue"></label>
 
 
@@ -120,10 +122,10 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <label>รายละเอียด<textarea name="requestComment"></textarea></label>
 <p>จึงเรียนมาเพื่อโปรดทราบ และพิจารณาอนุมัติ<br>ขอรับรองว่าเป็นความจริงทุกประการ</p>
 <p>ขอแสดงความนับถือ</p>
-<div class="grid"><label>ชื่อผู้ลงนาม<input name="requestSigner"></label><label>ตำแหน่ง<input name="requestSignerPosition"></label><label>วันที่<input type="date" name="requestSigned"></label></div>
+<div class="grid"><label>ชื่อผู้ลงนาม<input name="requestSigner"></label><label>ตำแหน่ง<input name="requestSignerPosition"></label><label>วันที่ (วว/ดด/ปปปป พ.ศ.)<div class="thai-date"><input type="hidden" name="requestSigned"><select data-date-part="day" aria-label="วัน"></select><select data-date-part="month" aria-label="เดือน"></select><select data-date-part="year" aria-label="ปี พ.ศ."></select></div></label></div>
 <h3>สำหรับเจ้าหน้าที่กรอกรายละเอียดเพิ่มเติม</h3>
 <div class="choices"><label><input type="checkbox" name="urgent" value="เร่งด่วน">ขอยื่นกรณีเร่งด่วน</label></div>
-<div class="grid"><label>ใช้งานวันที่<input type="date" name="useDate"></label></div>
+<div class="grid"><label>ใช้งานวันที่ (วว/ดด/ปปปป พ.ศ.)<div class="thai-date"><input type="hidden" name="useDate"><select data-date-part="day" aria-label="วัน"></select><select data-date-part="month" aria-label="เดือน"></select><select data-date-part="year" aria-label="ปี พ.ศ."></select></div></label></div>
 <div id="attachment-groups" class="no-print">
 <div style="margin:12px 0"><label>เอกสารแนบชุดที่ 1
 <input type="file" id="attach1" multiple></label><ul id="files1"></ul></div>
@@ -143,6 +145,37 @@ const locations={"provinces":{"10":"กรุงเทพมหานคร","11
 
 const form=document.getElementById('form'), statusBox=document.getElementById('status'), key='training-requester-register-v1';
 let register={counters:{},records:{},current:''}, activeNumber='';
+const thaiMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function initThaiDates(){
+ const currentBE=new Date().getFullYear()+543;
+ for(const box of document.querySelectorAll('.thai-date')){
+  const day=box.querySelector('[data-date-part="day"]'),month=box.querySelector('[data-date-part="month"]'),year=box.querySelector('[data-date-part="year"]');
+  day.add(new Option('วัน',''));month.add(new Option('เดือน',''));year.add(new Option('ปี พ.ศ.',''));
+  for(let d=1;d<=31;d++)day.add(new Option(String(d).padStart(2,'0'),String(d).padStart(2,'0')));
+  thaiMonths.forEach((m,i)=>month.add(new Option(m,String(i+1).padStart(2,'0'))));
+  for(let y=2500;y<=currentBE+20;y++)year.add(new Option(String(y),String(y)));
+  const hidden=box.querySelector('input[type="hidden"]');
+  const update=()=>{
+   if(day.value&&month.value&&year.value){
+    const y=Number(year.value)-543,m=Number(month.value),d=Number(day.value);
+    const check=new Date(y,m-1,d);
+    if(check.getFullYear()===y&&check.getMonth()===m-1&&check.getDate()===d)hidden.value=[String(y).padStart(4,'0'),month.value,day.value].join('-');
+    else hidden.value='';
+   }else hidden.value='';
+  };
+  const sync=()=>{
+   if(!hidden.value){day.value='';month.value='';year.value='';return;}
+   const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(hidden.value);if(!match)return;
+   const be=String(Number(match[1])+543);
+   day.value=match[3];month.value=match[2];year.value=be;
+  };
+  box._syncThaiDate=sync;
+  day.addEventListener('change',update);month.addEventListener('change',update);year.addEventListener('change',update);
+  sync();
+ }
+}
+function syncThaiDates(){for(const box of document.querySelectorAll('.thai-date'))box._syncThaiDate?.();}
+initThaiDates();
 function showNumber(){document.getElementById('documentNumber').textContent=activeNumber||'ยังไม่ออกเลข';}
 function refreshHistory(){
  const list=document.getElementById('history');list.replaceChildren(new Option('เลือกเอกสารที่บันทึก',''));
@@ -227,7 +260,7 @@ function decodeFile(f){
 }
 
 function collect(){const data={};for(const e of form.elements){if(!e.name||e.readOnly)continue;if(e.type==='checkbox'){if(!data[e.name])data[e.name]=[];if(e.checked)data[e.name].push(e.value);}else if(e.type==='radio'){if(e.checked)data[e.name]=e.value;}else data[e.name]=e.value;}return data;}
-function restore(data){if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid');form.reset();province.value=data.province||'';fillDistricts(province.value,data.district||'');for(const e of form.elements){if(!e.name||e.readOnly)continue;const v=data[e.name];if(e.type==='checkbox')e.checked=Array.isArray(v)&&v.includes(e.value);else if(e.type==='radio')e.checked=v===e.value;else if(typeof v==='string'||typeof v==='number')e.value=v;}syncDistrictName();studentFields.forEach(formatStudentField);calculate();}
+function restore(data){if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid');form.reset();province.value=data.province||'';fillDistricts(province.value,data.district||'');for(const e of form.elements){if(!e.name||e.readOnly)continue;const v=data[e.name];if(e.type==='checkbox')e.checked=Array.isArray(v)&&v.includes(e.value);else if(e.type==='radio')e.checked=v===e.value;else if(typeof v==='string'||typeof v==='number')e.value=v;}syncThaiDates();syncDistrictName();studentFields.forEach(formatStudentField);calculate();}
 const studentFields=['kindergarten','primary','middle','high'].map(k=>form.elements[k]);
 function formatStudentField(el){
  const raw=el.value.replace(/\D/g,'').slice(0,12);
@@ -287,7 +320,7 @@ document.getElementById('import').onchange=async e=>{
  e.target.value='';
 };
 document.getElementById('print').onclick=()=>{if(form.reportValidity())window.print();};
-document.getElementById('clear').onclick=()=>{if(confirm('สร้างเอกสารใหม่หรือไม่? ข้อมูลที่ยังไม่บันทึกจะถูกล้าง')){form.reset();++fileLoadVersion;setFiles([]);province.value='';fillDistricts();activeNumber='';showNumber();refreshHistory();calculate();statusBox.textContent='เอกสารใหม่ รอออกเลขเมื่อบันทึก';}};
+document.getElementById('clear').onclick=()=>{if(confirm('สร้างเอกสารใหม่หรือไม่? ข้อมูลที่ยังไม่บันทึกจะถูกล้าง')){form.reset();syncThaiDates();++fileLoadVersion;setFiles([]);province.value='';fillDistricts();activeNumber='';showNumber();refreshHistory();calculate();statusBox.textContent='เอกสารใหม่ รอออกเลขเมื่อบันทึก';}};
 document.getElementById('load').onclick=()=>{
  const id=document.getElementById('history').value;
  if(id&&Object.prototype.hasOwnProperty.call(register.records,id)&&confirm('เปิดเอกสารนี้แทนข้อมูลที่กำลังกรอกหรือไม่?')){
