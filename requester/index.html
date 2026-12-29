@@ -108,7 +108,7 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <label><input type="radio" name="purchase" value="ซื้อผ่านร้าน">ซื้อผ่านร้าน</label>
 </div>
 <div class="grid">
-<label>ชื่อร้าน<input name="store"></label><label>จังหวัดร้าน<input name="storeProvince"></label>
+<label>ชื่อร้าน<input name="store"></label><label>จังหวัดร้าน<select name="storeProvince" id="storeProvince"></select></label>
 <label>ยอดซื้อปีล่าสุด (บาท)<input type="number" min="0" step="0.01" name="salesLatest"></label>
 <label>ยอดซื้อย้อนหลัง 1 ปี (บาท)<input type="number" min="0" step="0.01" name="salesPrevious"></label>
 <label>ปี พ.ศ. ล่าสุด<input name="salesYear"></label><label>ปี พ.ศ. ย้อนหลัง<input name="previousYear"></label>
@@ -149,7 +149,7 @@ function refreshHistory(){
  for(const id of Object.keys(register.records).sort().reverse())list.add(new Option(id,id));
  list.value=activeNumber;
 }
-const province=document.getElementById('province'), district=document.getElementById('district');
+const province=document.getElementById('province'), district=document.getElementById('district'), storeProvince=document.getElementById('storeProvince');
 function fillDistricts(pid='',selected=''){
  district.replaceChildren(new Option('เลือกอำเภอ / เขต',''));
  for(const [code,name] of locations.districts){
@@ -170,7 +170,8 @@ district.addEventListener('change',()=>{
  if(code){province.value=code.slice(0,2);fillDistricts(province.value,code);}
  else syncDistrictName();
 });
-for(const [code,name] of Object.entries(locations.provinces))province.add(new Option(name,code));
+storeProvince.add(new Option('เลือกจังหวัด',''));
+for(const [code,name] of Object.entries(locations.provinces)){province.add(new Option(name,code));storeProvince.add(new Option(name,name));}
 province.insertBefore(new Option('เลือกจังหวัด',''),province.firstChild);
 province.value='';fillDistricts();
 const number=v=>Math.max(0,Number(String(v).replace(/,/g,''))||0);
