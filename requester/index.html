@@ -25,7 +25,17 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 .student-total{grid-column:-2 / -1}
 .other-cost-row td{vertical-align:bottom}
 .other-cost-row input{margin:0}
-.thai-date{display:block}
+.date-picker{position:relative}
+.date-entry{display:flex;gap:6px}
+.date-entry input{flex:1;min-width:0;background:#fff}
+.date-open{margin-top:5px;min-width:42px;padding:6px 10px}
+.date-calendar{position:absolute;z-index:20;top:100%;left:0;width:min(320px,90vw);padding:12px;background:#fff;border:1px solid #bccbd6;border-radius:10px;box-shadow:0 8px 24px #172b4030}
+.date-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.date-nav strong{text-align:center;flex:1}
+.date-weekdays,.date-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:8px;text-align:center}
+.date-weekdays{font-size:12px;color:#526b7c}
+.date-days button{padding:5px 2px;border:0}
+.date-days button[aria-current="date"]{background:#126b73;color:white}
 @media print{.student-total{grid-column:-2 / -1}}
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -34,7 +44,7 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
-<header><div class="wrap"><div class="eyebrow">TRAINING REQUEST</div><h1>แบบฟอร์มขอจัดอบรมต่างจังหวัด</h1><p>บันทึกข้อมูลการขอจัดอบรม</p><p>เลขที่แบบฟอร์ม TRQ 69-000</p><p>เลขที่เอกสาร <strong id="documentNumber">ยังไม่ออกเลข</strong></p><label style="max-width:320px">วันที่ (วว/ดด/ปปปป พ.ศ.)<input type="text" name="requestDate" form="form" inputmode="numeric" placeholder="เช่น 01/02/2569" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/(?:25|26)[0-9]{2}" title="กรอกวันที่รูปแบบ วว/ดด/ปปปป โดยใช้ปี พ.ศ."></label></div></header>
+<header><div class="wrap"><div class="eyebrow">TRAINING REQUEST</div><h1>แบบฟอร์มขอจัดอบรมต่างจังหวัด</h1><p>บันทึกข้อมูลการขอจัดอบรม</p><p>เลขที่แบบฟอร์ม TRQ 69-000</p><p>เลขที่เอกสาร <strong id="documentNumber">ยังไม่ออกเลข</strong></p><label style="max-width:320px">วันที่ (วว/ดด/ปปปป พ.ศ.)<div class="date-picker"><input type="text" name="requestDate" form="form" readonly placeholder="เลือกวันที่ พ.ศ."></div></label></div></header>
 <main>
 <div class="toolbar">
 <button class="primary" type="button" id="save">บันทึกในเบราว์เซอร์</button>
@@ -71,7 +81,7 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <h3>1.2 หัวข้อและรายละเอียดการอบรม</h3>
 <div class="grid">
 <label>หัวข้ออบรม<input name="topic"></label>
-<label>วันที่อบรม (วว/ดด/ปปปป พ.ศ.)<input type="text" name="trainingDate" inputmode="numeric" placeholder="เช่น 01/02/2569" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/(?:25|26)[0-9]{2}" title="กรอกวันที่รูปแบบ วว/ดด/ปปปป โดยใช้ปี พ.ศ."></label>
+<label>วันที่อบรม (วว/ดด/ปปปป พ.ศ.)<div class="date-picker"><input type="text" name="trainingDate" readonly placeholder="เลือกวันที่ พ.ศ."></div></label>
 <label>สถานที่จัดอบรม<input name="venue"></label>
 
 
@@ -121,10 +131,10 @@ section{background:white;border:1px solid #d7e1e9;border-radius:14px;padding:22p
 <label>รายละเอียด<textarea name="requestComment"></textarea></label>
 <p>จึงเรียนมาเพื่อโปรดทราบ และพิจารณาอนุมัติ<br>ขอรับรองว่าเป็นความจริงทุกประการ</p>
 <p>ขอแสดงความนับถือ</p>
-<div class="grid"><label>ชื่อผู้ลงนาม<input name="requestSigner"></label><label>ตำแหน่ง<input name="requestSignerPosition"></label><label>วันที่ (วว/ดด/ปปปป พ.ศ.)<input type="text" name="requestSigned" inputmode="numeric" placeholder="เช่น 01/02/2569" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/(?:25|26)[0-9]{2}" title="กรอกวันที่รูปแบบ วว/ดด/ปปปป โดยใช้ปี พ.ศ."></label></div>
+<div class="grid"><label>ชื่อผู้ลงนาม<input name="requestSigner"></label><label>ตำแหน่ง<input name="requestSignerPosition"></label><label>วันที่ (วว/ดด/ปปปป พ.ศ.)<div class="date-picker"><input type="text" name="requestSigned" readonly placeholder="เลือกวันที่ พ.ศ."></div></label></div>
 <h3>สำหรับเจ้าหน้าที่กรอกรายละเอียดเพิ่มเติม</h3>
 <div class="choices"><label><input type="checkbox" name="urgent" value="เร่งด่วน">ขอยื่นกรณีเร่งด่วน</label></div>
-<div class="grid"><label>ใช้งานวันที่ (วว/ดด/ปปปป พ.ศ.)<input type="text" name="useDate" inputmode="numeric" placeholder="เช่น 01/02/2569" pattern="(?:0[1-9]|[12][0-9]|3[01])/(?:0[1-9]|1[0-2])/(?:25|26)[0-9]{2}" title="กรอกวันที่รูปแบบ วว/ดด/ปปปป โดยใช้ปี พ.ศ."></label></div>
+<div class="grid"><label>ใช้งานวันที่ (วว/ดด/ปปปป พ.ศ.)<div class="date-picker"><input type="text" name="useDate" readonly placeholder="เลือกวันที่ พ.ศ."></div></label></div>
 <div id="attachment-groups" class="no-print">
 <div style="margin:12px 0"><label>เอกสารแนบชุดที่ 1
 <input type="file" id="attach1" multiple></label><ul id="files1"></ul></div>
@@ -145,18 +155,50 @@ const locations={"provinces":{"10":"กรุงเทพมหานคร","11
 const form=document.getElementById('form'), statusBox=document.getElementById('status'), key='training-requester-register-v1';
 let register={counters:{},records:{},current:''}, activeNumber='';
 const thaiDateFields=['requestDate','trainingDate','requestSigned','useDate'].map(n=>form.elements[n]);
-function isValidThaiDate(value){
- if(!value)return true;
- const m=/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/((?:25|26)\d{2})$/.exec(value);
- if(!m)return false;
- const y=Number(m[3])-543,mo=Number(m[2]),d=Number(m[1]),date=new Date(y,mo-1,d);
- return date.getFullYear()===y&&date.getMonth()===mo-1&&date.getDate()===d;
+const thaiMonths=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const thaiWeekdays=['อา','จ','อ','พ','พฤ','ศ','ส'];
+function parseThaiDate(value){
+ let m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(value));
+ if(m){const y=Number(m[3])-543,mo=Number(m[2])-1,d=Number(m[1]),date=new Date(y,mo,d);return date.getFullYear()===y&&date.getMonth()===mo&&date.getDate()===d?date:null;}
+ m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+ if(m){const y=Number(m[1]),mo=Number(m[2])-1,d=Number(m[3]),date=new Date(y,mo,d);return date.getFullYear()===y&&date.getMonth()===mo&&date.getDate()===d?date:null;}
+ return null;
 }
 function displayThaiDate(value){
- const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
- return m?m[3]+'/'+m[2]+'/'+String(Number(m[1])+543):String(value||'');
+ const date=parseThaiDate(value);
+ return date?String(date.getDate()).padStart(2,'0')+'/'+String(date.getMonth()+1).padStart(2,'0')+'/'+String(date.getFullYear()+543):'';
 }
-for(const el of thaiDateFields)el.addEventListener('input',()=>el.setCustomValidity(isValidThaiDate(el.value)?'':'กรุณากรอกวันที่ วว/ดด/ปปปป เป็นปี พ.ศ. และตรวจสอบวันในเดือน'));
+function initThaiDatePickers(){
+ for(const input of thaiDateFields){
+  const box=input.closest('.date-picker'),entry=document.createElement('div'),open=document.createElement('button'),panel=document.createElement('div'),nav=document.createElement('div'),prev=document.createElement('button'),title=document.createElement('strong'),next=document.createElement('button'),week=document.createElement('div'),days=document.createElement('div');
+  entry.className='date-entry';open.type='button';open.className='date-open';open.textContent='เลือก';open.setAttribute('aria-label','เปิดปฏิทินวันที่');open.setAttribute('aria-expanded','false');
+  panel.className='date-calendar';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','เลือกวันที่ พ.ศ.');
+  nav.className='date-nav';prev.type=next.type='button';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','เดือนก่อนหน้า');next.setAttribute('aria-label','เดือนถัดไป');nav.append(prev,title,next);
+  week.className='date-weekdays';thaiWeekdays.forEach(d=>{const span=document.createElement('span');span.textContent=d;week.append(span);});
+  days.className='date-days';panel.append(nav,week,days);entry.append(input,open);box.append(entry,panel);
+  let view=new Date();view.setDate(1);
+  function render(){
+   title.textContent=thaiMonths[view.getMonth()]+' '+(view.getFullYear()+543);days.replaceChildren();
+   const first=new Date(view.getFullYear(),view.getMonth(),1).getDay(),count=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+   for(let i=0;i<first;i++)days.append(document.createElement('span'));
+   for(let d=1;d<=count;d++){
+    const b=document.createElement('button'),iso=[String(view.getFullYear()).padStart(4,'0'),String(view.getMonth()+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
+    b.type='button';b.textContent=String(d);b.setAttribute('aria-label',String(d)+' '+thaiMonths[view.getMonth()]+' '+(view.getFullYear()+543));
+    if(parseThaiDate(input.value)?.toISOString().slice(0,10)===iso)b.setAttribute('aria-current','date');
+    b.onclick=()=>{input.value=String(d).padStart(2,'0')+'/'+String(view.getMonth()+1).padStart(2,'0')+'/'+(view.getFullYear()+543);input.dispatchEvent(new Event('input',{bubbles:true}));panel.hidden=true;open.setAttribute('aria-expanded','false');};
+    days.append(b);
+   }
+  }
+  open.onclick=()=>{
+   const selected=parseThaiDate(input.value);view=new Date(selected||new Date());view.setDate(1);render();panel.hidden=!panel.hidden;open.setAttribute('aria-expanded',String(!panel.hidden));
+  };
+  input.onclick=()=>open.click();
+  prev.onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render();};
+  next.onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render();};
+ }
+ document.addEventListener('click',e=>{if(!e.target.closest('.date-picker'))for(const box of document.querySelectorAll('.date-picker')){const panel=box.querySelector('.date-calendar'),open=box.querySelector('.date-open');panel.hidden=true;open.setAttribute('aria-expanded','false');}});
+}
+initThaiDatePickers();
 function showNumber(){document.getElementById('documentNumber').textContent=activeNumber||'ยังไม่ออกเลข';}
 function refreshHistory(){
  const list=document.getElementById('history');list.replaceChildren(new Option('เลือกเอกสารที่บันทึก',''));
@@ -240,8 +282,8 @@ function decodeFile(f){
  return new File([bytes],f.name,{type:f.type||''});
 }
 
-function collect(){const data={};for(const e of form.elements){if(!e.name||e.readOnly)continue;if(e.type==='checkbox'){if(!data[e.name])data[e.name]=[];if(e.checked)data[e.name].push(e.value);}else if(e.type==='radio'){if(e.checked)data[e.name]=e.value;}else data[e.name]=e.value;}return data;}
-function restore(data){if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid');form.reset();province.value=data.province||'';fillDistricts(province.value,data.district||'');for(const e of form.elements){if(!e.name||e.readOnly)continue;const v=data[e.name];if(e.type==='checkbox')e.checked=Array.isArray(v)&&v.includes(e.value);else if(e.type==='radio')e.checked=v===e.value;else if(typeof v==='string'||typeof v==='number')e.value=thaiDateFields.includes(e)?displayThaiDate(v):v;}for(const el of thaiDateFields)el.setCustomValidity(isValidThaiDate(el.value)?'':'กรุณากรอกวันที่ วว/ดด/ปปปป เป็นปี พ.ศ. และตรวจสอบวันในเดือน');syncDistrictName();studentFields.forEach(formatStudentField);calculate();}
+function collect(){const data={};for(const e of form.elements){if(!e.name||(e.readOnly&&!thaiDateFields.includes(e)))continue;if(e.type==='checkbox'){if(!data[e.name])data[e.name]=[];if(e.checked)data[e.name].push(e.value);}else if(e.type==='radio'){if(e.checked)data[e.name]=e.value;}else data[e.name]=e.value;}return data;}
+function restore(data){if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid');form.reset();province.value=data.province||'';fillDistricts(province.value,data.district||'');for(const e of form.elements){if(!e.name||(e.readOnly&&!thaiDateFields.includes(e)))continue;const v=data[e.name];if(e.type==='checkbox')e.checked=Array.isArray(v)&&v.includes(e.value);else if(e.type==='radio')e.checked=v===e.value;else if(typeof v==='string'||typeof v==='number')e.value=thaiDateFields.includes(e)?displayThaiDate(v):v;}syncDistrictName();studentFields.forEach(formatStudentField);calculate();}
 const studentFields=['kindergarten','primary','middle','high'].map(k=>form.elements[k]);
 function formatStudentField(el){
  const raw=el.value.replace(/\D/g,'').slice(0,12);
@@ -301,7 +343,7 @@ document.getElementById('import').onchange=async e=>{
  e.target.value='';
 };
 document.getElementById('print').onclick=()=>{if(form.reportValidity())window.print();};
-document.getElementById('clear').onclick=()=>{if(confirm('สร้างเอกสารใหม่หรือไม่? ข้อมูลที่ยังไม่บันทึกจะถูกล้าง')){form.reset();for(const el of thaiDateFields)el.setCustomValidity('');++fileLoadVersion;setFiles([]);province.value='';fillDistricts();activeNumber='';showNumber();refreshHistory();calculate();statusBox.textContent='เอกสารใหม่ รอออกเลขเมื่อบันทึก';}};
+document.getElementById('clear').onclick=()=>{if(confirm('สร้างเอกสารใหม่หรือไม่? ข้อมูลที่ยังไม่บันทึกจะถูกล้าง')){form.reset();++fileLoadVersion;setFiles([]);province.value='';fillDistricts();activeNumber='';showNumber();refreshHistory();calculate();statusBox.textContent='เอกสารใหม่ รอออกเลขเมื่อบันทึก';}};
 document.getElementById('load').onclick=()=>{
  const id=document.getElementById('history').value;
  if(id&&Object.prototype.hasOwnProperty.call(register.records,id)&&confirm('เปิดเอกสารนี้แทนข้อมูลที่กำลังกรอกหรือไม่?')){
