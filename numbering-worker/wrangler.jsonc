@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "training-request-numbering",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "training-request-numbering",
+      "database_id": "f6577a01-ad61-4567-82a2-5504d2bffe17",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
